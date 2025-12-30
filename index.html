@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>DarkFang — DKP</title>
+
+<style>
+body {
+    background: radial-gradient(circle at top, #0b0f14, #000);
+    color: #e5e7eb;
+    font-family: Arial, sans-serif;
+    margin: 0;
+    padding: 20px;
+}
+
+header {
+    text-align: center;
+    margin-bottom: 25px;
+}
+
+.logo {
+    width: 160px;
+    max-width: 90%;
+    margin-bottom: 10px;
+    filter: drop-shadow(0 0 12px gold);
+}
+
+h1 {
+    color: gold;
+    margin: 5px 0;
+}
+
+.sub {
+    color: #60a5fa;
+    margin-bottom: 15px;
+}
+
+.links a {
+    margin: 5px;
+    padding: 10px 16px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: bold;
+    color: #fff;
+    display: inline-block;
+}
+
+.discord {
+    background: #5865F2;
+}
+
+.twitch {
+    background: #9146FF;
+}
+
+input {
+    width: 100%;
+    padding: 12px;
+    margin: 20px 0;
+    border-radius: 8px;
+    border: none;
+    font-size: 16px;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+th, td {
+    padding: 10px;
+    text-align: left;
+}
+
+th {
+    background: #020617;
+}
+
+tr:nth-child(even) {
+    background: #020617;
+}
+
+.top10 {
+    background: linear-gradient(90deg, #facc15, #1e3a8a);
+    color: #000;
+    font-weight: bold;
+}
+
+.medal {
+    font-size: 18px;
+    font-weight: bold;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <img
+        src="https://media.discordapp.net/attachments/1436288991165939853/1455272048359243919/5giu1EAAAAGSURBVAMAkneZmkDMd50AAAAASUVORK5CYII.png"
+        alt="DarkFang Logo"
+        class="logo"
+    >
+    <h1>DarkFang</h1>
+    <div class="sub">Legend of Ymir — Sistema DKP</div>
+
+    <div class="links">
+        <a class="discord" href="https://discord.gg/FG2YNH73qm" target="_blank">Discord</a>
+        <a class="twitch" href="https://www.twitch.tv/alemonstrox" target="_blank">Twitch</a>
+    </div>
+</header>
+
+<input type="text" id="busca" placeholder="🔍 Buscar jogador...">
+
+<table>
+<thead>
+<tr>
+    <th>#</th>
+    <th>Nome</th>
+    <th>DKP</th>
+</tr>
+</thead>
+<tbody id="lista"></tbody>
+</table>
+
+<script>
+const sheetId = "12NKBW5LT45eZnFWNhKVCV99a-7dXJE6iEfMNZqXoiIk";
+const aba = "Total";
+
+let dadosGlobais = [];
+
+fetch(`https://opensheet.elk.sh/${sheetId}/${aba}`)
+.then(res => res.json())
+.then(dados => {
+    dadosGlobais = dados
+        .filter(p => p.Nome && p.DKP)
+        .sort((a, b) => Number(b.DKP) - Number(a.DKP));
+    renderTabela(dadosGlobais);
+});
+
+function renderTabela(lista) {
+    const tabela = document.getElementById("lista");
+    tabela.innerHTML = "";
+
+    lista.forEach((player, index) => {
+        const tr = document.createElement("tr");
+
+        if (index < 10) tr.classList.add("top10");
+
+        let medalha = index + 1;
+        if (index === 0) medalha = "🥇";
+        if (index === 1) medalha = "🥈";
+        if (index === 2) medalha = "🥉";
+
+        tr.innerHTML = `
+            <td class="medal">${medalha}</td>
+            <td>${player.Nome}</td>
+            <td>${player.DKP}</td>
+        `;
+
+        tabela.appendChild(tr);
+    });
+}
+
+document.getElementById("busca").addEventListener("input", e => {
+    const termo = e.target.value.toLowerCase();
+    const filtrado = dadosGlobais.filter(p =>
+        p.Nome.toLowerCase().includes(termo)
+    );
+    renderTabela(filtrado);
+});
+</script>
+
+</body>
+</html>
